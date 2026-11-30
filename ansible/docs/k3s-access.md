@@ -677,7 +677,11 @@ kube-proxy.
 
 ---
 
-## 9. Verificação do cluster via Ansible
+## 9. Upgrade controlado do k3s
+
+O procedimento de atualização do binário está documentado em [k3s-upgrade.md](./k3s-upgrade.md) e é executado pelo playbook `playbooks/k3s-upgrade.yml`. Ele é independente do provisionamento normal `playbooks/k3s.yml`, exige confirmação operacional e atestação manual de backup validado. Não executar em produção enquanto o backup/restauração da issue #108 não estiver implementado e homologado.
+
+## 10. Verificação do cluster via Ansible
 
 O repositório possui um playbook específico para validar a saúde do Kubernetes:
 
@@ -707,7 +711,7 @@ O playbook não precisa alterar o cluster para realizar essas verificações.
 
 ---
 
-## 10. Smoke test de workloads
+## 11. Smoke test de workloads
 
 Para verificar se o Kubernetes consegue executar um workload, utilizar:
 
@@ -740,9 +744,9 @@ Após a execução, não é necessário manter o namespace `smoke-test`.
 
 ---
 
-## 11. Segurança e controle de credenciais
+## 12. Segurança e controle de credenciais
 
-### 11.1. Chaves SSH
+### 12.1. Chaves SSH
 
 Cada administrador autorizado deve utilizar uma chave SSH individual, sempre que
 possível.
@@ -756,7 +760,7 @@ As chaves privadas devem:
 
 Não compartilhar uma única chave privada entre todos os administradores.
 
-### 11.2. Credenciais Kubernetes
+### 12.2. Credenciais Kubernetes
 
 O kubeconfig administrativo deve continuar protegido no servidor.
 
@@ -766,7 +770,7 @@ do cluster.
 
 Não armazenar tokens e credenciais Kubernetes em arquivos versionados.
 
-### 11.3. Auditoria
+### 12.3. Auditoria
 
 O acesso SSH e as ações administrativas devem ser monitorados conforme a
 política operacional da infraestrutura.
@@ -788,9 +792,9 @@ de auditoria de ações da API Kubernetes.
 
 ---
 
-## 12. Diagnóstico de problemas
+## 13. Diagnóstico de problemas
 
-### 12.1. Falha de conexão SSH
+### 13.1. Falha de conexão SSH
 
 Verificar:
 
@@ -809,7 +813,7 @@ ssh -v -i ~/.ssh/id_ed25519 -p 22022 ansible@"IP_DA_VPS"
 Se não houver acesso SSH, utilizar o console de recuperação disponibilizado pelo
 provedor antes de modificar configurações de rede.
 
-### 12.2. Serviço k3s indisponível
+### 13.2. Serviço k3s indisponível
 
 ```bash
 sudo systemctl status k3s
@@ -823,7 +827,7 @@ sudo journalctl -u k3s -n 100 --no-pager
 
 Não executar uma reinstalação automática sem analisar a causa da falha.
 
-### 12.3. Nó Kubernetes não está Ready
+### 13.3. Nó Kubernetes não está Ready
 
 ```bash
 sudo k3s kubectl get nodes -o wide
@@ -837,7 +841,7 @@ sudo k3s kubectl get events -A --sort-by=.lastTimestamp
 
 Verificar recursos da VPS, rede CNI, armazenamento e logs do serviço.
 
-### 12.4. Problemas de DNS interno
+### 13.4. Problemas de DNS interno
 
 ```bash
 sudo k3s kubectl get pods -n kube-system
@@ -856,7 +860,7 @@ Consultar logs quando necessário:
 sudo k3s kubectl logs -n kube-system deployment/coredns
 ```
 
-### 12.5. Falha de autenticação Kubernetes
+### 13.5. Falha de autenticação Kubernetes
 
 Verificar se os comandos estão sendo executados com as credenciais corretas:
 
@@ -869,7 +873,7 @@ acesso.
 
 ---
 
-## 13. Restrições e próximos passos
+## 14. Restrições e próximos passos
 
 A configuração documentada corresponde ao acesso administrativo inicial do
 cluster single-node.
@@ -889,7 +893,7 @@ operacional e o escopo das próximas issues.
 
 ---
 
-## 14. Referências
+## 15. Referências
 
 - [Issue #90 — Provisionar cluster Kubernetes com k3s na VPS](https://github.com/IFPBEsp/APAE-INFRA/issues/90)
 - [Documentação oficial do k3s](https://docs.k3s.io/)
